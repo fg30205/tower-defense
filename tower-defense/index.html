@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>貓咪大戰爭風格塔防</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Audio Elements -->
+    <audio id="bgm-main" src="音樂/主畫面.ogg" loop></audio>
+    <audio id="bgm-loadout" src="音樂/編輯隊伍.ogg" loop></audio>
+    <audio id="bgm-battle" src="音樂/關卡.ogg" loop></audio>
+    <audio id="sfx-start" src="音樂/開始.ogg"></audio>
+    <audio id="sfx-win" src="音樂/勝利.ogg"></audio>
+    <audio id="sfx-reward" src="音樂/拿到獎勵.ogg"></audio>
+
+    <div id="game-container">
+        <!-- Top Bar Global -->
+        <div id="global-top-bar">
+            <div class="currency-display">
+                <span class="cf-icon" title="貓罐頭">🥫</span>
+                <span id="glb-catfood">0</span>
+            </div>
+            <div class="currency-display">
+                <span class="xp-icon" title="經驗值">🌟</span>
+                <span id="glb-xp">0</span>
+            </div>
+            <div class="currency-display">
+                <span class="stamina-icon" title="體力">⚡</span>
+                <span id="glb-stamina">0</span> / <span id="glb-max-stamina">100</span>
+            </div>
+        </div>
+
+        <!-- MAIN MENU -->
+        <div id="screen-main" class="screen">
+            <div class="menu-content">
+                <h1 class="game-title">貓咪塔防</h1>
+                <div class="menu-buttons">
+                    <button class="action-btn menu-btn" onclick="showScreen('screen-stages')">戰鬥開始</button>
+                    <button class="action-btn menu-btn"
+                        onclick="showScreen('screen-loadout'); renderLoadoutScreen();">編隊與升級</button>
+                    <button class="action-btn menu-btn" onclick="showScreen('screen-gacha')">抽貓咪</button>
+                </div>
+            </div>
+            <!-- Daily Login Modal -->
+            <div id="modal-daily" class="modal hidden">
+                <div class="modal-content">
+                    <h2>每日登入獎勵</h2>
+                    <p>獲得 10 個貓罐頭 🥫！</p>
+                    <button class="action-btn" onclick="closeDailyModal()">領取</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STAGE SELECT -->
+        <div id="screen-stages" class="screen hidden">
+            <button class="back-btn action-btn" onclick="showScreen('screen-main')">返回</button>
+            <div class="menu-content">
+                <h2>地球篇</h2>
+                <div id="stage-list" class="stage-grid">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </div>
+
+        <!-- BATTLE START OVERLAY -->
+        <div id="screen-battle-start" class="screen hidden"
+            style="z-index: 300; background: black; justify-content: center; align-items: center;">
+            <h1 style="font-size: 5rem; color: white; text-shadow: 0 0 20px #ef4444, 0 0 10px #ef4444;">戰鬥開始!!</h1>
+        </div>
+
+        <!-- LOADOUT & UPGRADES -->
+        <div id="screen-loadout" class="screen hidden">
+            <button class="back-btn action-btn" onclick="showScreen('screen-main')">返回</button>
+            <div class="menu-content loadout-container">
+
+                <div class="stamina-upgrade-box">
+                    <div class="stamina-info">
+                        <h3>體力上限 Lv.<span id="ui-stamina-level">1</span></h3>
+                        <span class="stamina-desc">每次升級提升 10 點上限</span>
+                    </div>
+                    <button class="action-btn" id="btn-upgrade-stamina" onclick="upgradeStamina()">升級 🌟 <span
+                            id="ui-stamina-cost">1000</span></button>
+                </div>
+
+                <hr style="width: 100%; border-color: #334155; margin: 15px 0;">
+
+                <h2>編隊 (最多 8 隻)</h2>
+                <div class="loadout-slots" id="loadout-slots">
+                    <!-- Current 8 slots -->
+                </div>
+
+                <hr style="width: 100%; border-color: #334155; margin: 15px 0;">
+
+                <h3>已解鎖貓咪 (點擊頭像裝備，點擊按鈕升級)</h3>
+                <div class="unlocked-units" id="unlocked-units">
+                    <!-- All units here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- GACHA -->
+        <div id="screen-gacha" class="screen hidden">
+            <button class="back-btn action-btn" onclick="showScreen('screen-main')">返回</button>
+            <div class="menu-content">
+                <h2>貓咪轉蛋</h2>
+                <div class="gacha-machine">
+                    <div class="gacha-buttons">
+                        <button class="action-btn gacha-btn" onclick="pullGacha(1)">
+                            單抽<br><span class="cf-cost">100 🥫</span>
+                        </button>
+                        <button class="action-btn gacha-btn multi" onclick="pullGacha(11)">
+                            十一連抽<br><span class="cf-cost">1000 🥫</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Gacha Result Modal -->
+            <div id="modal-gacha-result" class="modal hidden">
+                <div class="modal-content large">
+                    <h2>抽卡結果</h2>
+                    <div id="gacha-results-grid" class="gacha-grid"></div>
+                    <button class="action-btn"
+                        onclick="document.getElementById('modal-gacha-result').classList.add('hidden')">確定</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BATTLE SCREEN -->
+        <div id="screen-battle" class="screen hidden">
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+
+            <div id="ui-layer">
+                <div id="top-bar">
+                    <div class="economy">
+                        <span class="money-icon">💰</span>
+                        <span id="money-display">0</span> / <span id="money-max">100</span>
+                    </div>
+                    <div class="enemy-info">
+                        地球篇 - 關卡 <span id="wave-display">1</span>
+                    </div>
+                </div>
+
+                <div id="bottom-bar">
+                    <button id="btn-upgrade-worker" class="action-btn upgrade-btn">
+                        <div class="btn-title">升級錢包</div>
+                        <div class="btn-cost">Lv.<span id="worker-level">1</span>/8 <br><span
+                                id="worker-cost">100</span>$</div>
+                    </button>
+
+                    <div class="unit-spawners" id="battle-unit-spawners">
+                        <!-- Dynamically populated from loadout -->
+                    </div>
+                </div>
+
+                <div id="game-over-screen" class="modal hidden">
+                    <div class="modal-content" id="game-over-content" style="cursor: pointer;">
+                        <h1 id="game-over-title">大獲全勝</h1>
+                        <p id="game-over-reward" class="reward-text hidden">首通/過關獎勵: +10 🥫 | +<span
+                                id="reward-xp">0</span> 🌟</p>
+                        <p id="game-over-hint" style="font-size:0.9rem; color:#94a3b8; margin-top:20px;">點擊螢幕繼續</p>
+                        <button id="btn-return-menu" class="action-btn hidden">返回主選單</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+
+</html>

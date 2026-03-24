@@ -1,0 +1,505 @@
+:root {
+    --primary: #4ade80;
+    --primary-hover: #22c55e;
+    --secondary: #38bdf8;
+    --danger: #ef4444;
+    --bg-color: #1e1e2f;
+    --panel-bg: rgba(30, 30, 47, 0.9);
+    --text-main: #f8fafc;
+    --border-color: #334155;
+    --gacha-color: #f59e0b;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background-color: #0f0f17;
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+#game-container {
+    position: relative;
+    width: 800px;
+    height: 400px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: #1e1e2f;
+}
+
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Global Top Bar (Currencies) */
+#global-top-bar {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    z-index: 100;
+    display: flex;
+    gap: 15px;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    pointer-events: none;
+}
+
+.currency-display {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.cf-icon {
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.8));
+}
+
+.xp-icon {
+    filter: drop-shadow(0 0 2px rgba(250, 204, 21, 0.8));
+    color: #facc15;
+}
+
+.stamina-icon {
+    filter: drop-shadow(0 0 2px rgba(56, 189, 248, 0.8));
+    color: #38bdf8;
+}
+
+/* Menus */
+.menu-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+
+.game-title {
+    font-size: 4rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.8), 0 -2px 5px var(--secondary);
+    margin-bottom: 40px;
+}
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 250px;
+}
+
+.action-btn {
+    background: linear-gradient(135deg, #4f46e5, #3b82f6);
+    border: 2px solid #818cf8;
+    border-radius: 8px;
+    color: white;
+    padding: 12px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    transition: transform 0.1s, filter 0.2s, background 0.2s;
+    text-align: center;
+}
+
+.action-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.action-btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.action-btn:disabled {
+    filter: grayscale(1) brightness(0.5);
+    cursor: not-allowed;
+}
+
+.back-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 8px 15px;
+    font-size: 0.9rem;
+    background: #475569;
+    border-color: #64748b;
+    z-index: 10;
+}
+
+/* Stage Select */
+.stage-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+    width: 100%;
+}
+
+.stage-btn {
+    background: #334155;
+    border: 2px solid #475569;
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.stage-btn.cleared {
+    background: #15803d;
+    border-color: #22c55e;
+}
+
+.stage-btn:hover:not(:disabled) {
+    background: #475569;
+}
+
+.stage-cost {
+    font-size: 0.8rem;
+    color: #fbbf24;
+}
+
+/* Loadout */
+.loadout-container {
+    justify-content: flex-start;
+    width: 100%;
+    padding-top: 60px;
+    overflow-y: auto;
+}
+
+.stamina-upgrade-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 15px 25px;
+    border-radius: 12px;
+    border: 2px solid #38bdf8;
+    width: 100%;
+}
+
+.stamina-info h3 {
+    margin-bottom: 5px;
+    color: #38bdf8;
+}
+
+.stamina-desc {
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
+
+.loadout-slots {
+    display: flex;
+    gap: 10px;
+    margin: 15px 0 10px 0;
+    height: 80px;
+}
+
+.slot {
+    width: 60px;
+    height: 60px;
+    border: 2px dashed #64748b;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    background: rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+}
+
+.slot.filled {
+    border-style: solid;
+    border-color: #38bdf8;
+    background: #1e293b;
+}
+
+.unlocked-units {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+    padding-bottom: 30px;
+}
+
+.unit-card {
+    width: 90px;
+    height: 100px;
+    background: #334155;
+    border: 2px solid #64748b;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    cursor: pointer;
+    position: relative;
+}
+
+.unit-card .level-tag {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: #eab308;
+    font-size: 0.7rem;
+    font-weight: bold;
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+
+.unit-card .upgrade-btn-small {
+    margin-top: 5px;
+    font-size: 0.7rem;
+    padding: 3px 6px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: 1px solid #34d399;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.unit-card .upgrade-btn-small:hover:not(:disabled) {
+    filter: brightness(1.2);
+}
+
+.unit-card .upgrade-btn-small:disabled {
+    background: #475569;
+    border-color: #64748b;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.unit-card.equipped {
+    border-color: #4ade80;
+    box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+}
+
+/* Gacha */
+.gacha-machine {
+    margin-top: 40px;
+    padding: 40px;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 20px;
+    border: 2px solid #8b5cf6;
+}
+
+.gacha-buttons {
+    display: flex;
+    gap: 20px;
+}
+
+.gacha-btn {
+    width: 150px;
+    height: 80px;
+    font-size: 1.3rem;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border-color: #fbbf24;
+}
+
+.gacha-btn.multi {
+    background: linear-gradient(135deg, #ec4899, #be185d);
+    border-color: #f472b6;
+}
+
+.cf-cost {
+    font-size: 0.9rem;
+    color: #fff;
+    font-weight: normal;
+}
+
+/* Modals */
+.modal {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    pointer-events: auto;
+    /* IMPORTANT FIX: Allows clicking through hidden layers */
+}
+
+.modal-content {
+    background: var(--panel-bg);
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    border: 2px solid var(--border-color);
+    min-width: 300px;
+    pointer-events: auto;
+}
+
+.modal-content h2 {
+    margin-bottom: 20px;
+    color: var(--secondary);
+}
+
+.modal-content p {
+    margin-bottom: 20px;
+    font-size: 1.2rem;
+}
+
+.gacha-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.pull-item {
+    background: #334155;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 2rem;
+}
+
+/* Battle Screen / Canvas */
+canvas {
+    background-color: #87CEEB;
+    display: block;
+}
+
+#ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+#top-bar {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent);
+}
+
+.economy,
+.enemy-info {
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-shadow: 1px 1px 2px black;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+#bottom-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 10px 20px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+    pointer-events: auto;
+}
+
+.unit-spawners {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    max-width: 600px;
+    justify-content: flex-end;
+}
+
+.unit-btn {
+    width: 55px;
+    height: 55px;
+    padding: 2px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #1e293b;
+    border: 2px solid #475569;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+.unit-btn:hover:not(:disabled) {
+    border-color: #38bdf8;
+    transform: translateY(-2px);
+}
+
+.unit-btn:disabled {
+    filter: grayscale(1) brightness(0.5);
+    cursor: not-allowed;
+}
+
+.unit-icon {
+    font-size: 1.6rem;
+    line-height: 1;
+    margin-bottom: 2px;
+}
+
+.btn-cost {
+    font-size: 0.75rem;
+    color: #fbbf24;
+    font-weight: bold;
+}
+
+.cooldown-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 0%;
+    background: rgba(0, 0, 0, 0.7);
+    transition: height 0.1s linear;
+}
+
+.upgrade-btn {
+    width: 80px;
+    height: 55px;
+    font-size: 0.8rem;
+    pointer-events: auto;
+}
+
+.reward-text {
+    color: #f59e0b;
+    font-weight: bold;
+}
